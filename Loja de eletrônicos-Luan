@@ -1,0 +1,243 @@
+public enum CategoriaProdutoEnum {
+    SMARTPHONE(3),
+    NOTEBOOK(2),
+    PERIFERICO(5);
+
+    private final Integer limiteMaximo;
+
+    private CategoriaProdutoEnum(Integer limiteMaximo) {
+        this.limiteMaximo = limiteMaximo;
+    }
+
+    public Integer getLimiteMaximo() {
+        return limiteMaximo;
+    }
+}
+
+
+public abstract class Produto {
+
+    private String nome;
+    private Integer codigo;
+    private Double preco;
+
+    public Produto(String nome, Integer codigo, Double preco) {
+        setNome(nome);
+        setCodigo(codigo);
+        setPreco(preco);
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("O nome do produto não pode ser nulo ou vazio.");
+        }
+        this.nome = nome;
+    }
+
+    public Integer getCodigo() {
+        return codigo;
+    }
+
+    public void setCodigo(Integer codigo) {
+        if (codigo == null || codigo <= 0) {
+            throw new IllegalArgumentException("O código deve ser maior que zero e não nulo.");
+        }
+        this.codigo = codigo;
+    }
+
+    public Double getPreco() {
+        return preco;
+    }
+
+    public void setPreco(Double preco) {
+        if (preco == null || preco <= 0.0) {
+            throw new IllegalArgumentException("O preço deve ser maior que zero e não nulo.");
+        }
+        this.preco = preco;
+    }
+
+    public abstract String exibirInformacoes();
+}
+
+
+
+
+public class Eletronico extends Produto {
+
+    private static Integer proximoId = 1;
+
+    private Integer id;
+    private CategoriaProdutoEnum categoria;
+
+    public Eletronico(String nome, Integer codigo, Double preco, CategoriaProdutoEnum categoria) {
+        super(nome, codigo, preco);
+        if (categoria == null) {
+            throw new IllegalArgumentException("A categoria não pode ser nula.");
+        }
+        this.id = proximoId;
+        proximoId++;
+        this.categoria = categoria;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public CategoriaProdutoEnum getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(CategoriaProdutoEnum categoria) {
+        if (categoria == null) {
+            throw new IllegalArgumentException("A categoria não pode ser nula.");
+        }
+        this.categoria = categoria;
+    }
+
+    @Override
+    public String exibirInformacoes() {
+        return "ID: " + id
+                + " | Nome: " + getNome()
+                + " | Código: " + getCodigo()
+                + " | Preço: " + getPreco()
+                + " | Categoria: " + categoria;
+    }
+
+    public String exibirInformacoes(Boolean detalhado) {
+        if (Boolean.TRUE.equals(detalhado)) {
+            return "Eletrônico [" + id + "]: [" + getNome() + "] | Código: [" + getCodigo()
+                    + "] | Preço: [" + getPreco() + "] | Categoria: [" + categoria + "]";
+        }
+        return getNome();
+    }
+}
+
+
+
+
+
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class Loja {
+
+    private List<Eletronico> produtos;
+    private Set<Integer> codigosCadastrados;
+
+    public Loja() {
+        this.produtos = new ArrayList<>();
+        this.codigosCadastrados = new HashSet<>();
+    }
+
+    public void adicionarProduto(Eletronico produto) {
+        if (produto == null) {
+            System.out.println("Aviso: produto nulo não pode ser adicionado.");
+            return;
+        }
+
+        if (codigosCadastrados.contains(produto.getCodigo())) {
+            System.out.println("Aviso: já existe um produto cadastrado com o código " + produto.getCodigo() + ".");
+            return;
+        }
+
+        CategoriaProdutoEnum categoria = produto.getCategoria();
+        Integer quantidadeNaCategoria = buscarPorCategoria(categoria).size();
+        if (quantidadeNaCategoria >= categoria.getLimiteMaximo()) {
+            System.out.println("Aviso: limite máximo da categoria " + categoria
+                    + " (" + categoria.getLimiteMaximo() + ") foi atingido.");
+            return;
+        }
+
+        produtos.add(produto);
+        codigosCadastrados.add(produto.getCodigo());
+    }
+
+    public List<Eletronico> listarProdutos() {
+        return produtos;
+    }
+
+    public List<Eletronico> buscarPorCategoria(CategoriaProdutoEnum categoria) {
+        List<Eletronico> filtrados = new ArrayList<>();
+        if (categoria == null) {
+            return filtrados;
+        }
+        for (Eletronico item : produtos) {
+            if (item.getCategoria() == categoria) {
+                filtrados.add(item);
+            }
+        }
+        return filtrados;
+    }
+
+    public String buscarPorNome(String nome) {
+        if (nome != null) {
+            for (Eletronico item : produtos) {
+                if (item.getNome().equalsIgnoreCase(nome)) {
+                    return item.exibirInformacoes();
+                }
+            }
+        }
+        return "Produto não encontrado";
+    }
+}
+
+
+
+
+
+
+import java.util.List;
+
+public class Exemplo {
+
+    public static void main(String[] args) {
+        Loja loja = new Loja();
+
+        loja.adicionarProduto(new Eletronico("Galaxy S25", 101, 4299.90, CategoriaProdutoEnum.SMARTPHONE));
+        loja.adicionarProduto(new Eletronico("iPhone 16", 102, 5499.00, CategoriaProdutoEnum.SMARTPHONE));
+        loja.adicionarProduto(new Eletronico("ThinkPad X1", 201, 7800.00, CategoriaProdutoEnum.NOTEBOOK));
+        loja.adicionarProduto(new Eletronico("MacBook Air", 202, 8200.00, CategoriaProdutoEnum.NOTEBOOK));
+        loja.adicionarProduto(new Eletronico("Mouse Mecânico", 301, 249.90, CategoriaProdutoEnum.PERIFERICO));
+        loja.adicionarProduto(new Eletronico("Teclado Wireless", 302, 389.00, CategoriaProdutoEnum.PERIFERICO));
+
+        loja.adicionarProduto(new Eletronico("Outro Smartphone", 101, 2500.00, CategoriaProdutoEnum.SMARTPHONE));
+        loja.adicionarProduto(new Eletronico("Galaxy A55", 103, 1899.00, CategoriaProdutoEnum.SMARTPHONE));
+        loja.adicionarProduto(new Eletronico("Pixel 9", 104, 4100.00, CategoriaProdutoEnum.SMARTPHONE));
+
+        System.out.println("\n=== LISTAGEM DETALHADA ===");
+        for (Eletronico p : loja.listarProdutos()) {
+            System.out.println(p.exibirInformacoes(true));
+        }
+
+        System.out.println("\n=== LISTAGEM RESUMIDA ===");
+        for (Eletronico p : loja.listarProdutos()) {
+            System.out.println(p.exibirInformacoes(false));
+        }
+
+        System.out.println("\n=== CATEGORIA: SMARTPHONE ===");
+        List<Eletronico> smartphones = loja.buscarPorCategoria(CategoriaProdutoEnum.SMARTPHONE);
+        for (Eletronico s : smartphones) {
+            System.out.println(s.exibirInformacoes());
+        }
+
+        System.out.println("\n=== CATEGORIA: NOTEBOOK ===");
+        List<Eletronico> notebooks = loja.buscarPorCategoria(CategoriaProdutoEnum.NOTEBOOK);
+        for (Eletronico n : notebooks) {
+            System.out.println(n.exibirInformacoes());
+        }
+
+        System.out.println("\n=== BUSCA POR NOME ===");
+        System.out.println("Busca existente ('MacBook Air'): " + loja.buscarPorNome("MacBook Air"));
+        System.out.println("Busca inexistente ('Monitor 4K'): " + loja.buscarPorNome("Monitor 4K"));
+    }
+}
+
+
+
