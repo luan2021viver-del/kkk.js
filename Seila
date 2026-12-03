@@ -1,0 +1,49 @@
+package br.senai.poo.escola;
+
+public class Principal {
+
+    public static void main(String[] args) {
+
+        Escola senai = new Escola("SENAI Camaçari");
+
+        Integrante aluno1 = new Integrante(1, "Joao", "Aluno");
+        Integrante aluno2 = new Integrante(2, "Maria", "Aluno");
+        Integrante professor = new Integrante(3, "Carlos", "Professor");
+
+        senai.adicionar(aluno1);
+        senai.adicionar(aluno2);
+        senai.adicionar(professor);
+
+        Integrante repetido = new Integrante(1, "Pedro", "Aluno");
+
+        System.out.println("Cadastro repetido: " + senai.adicionar(repetido));
+
+        System.out.println("\nLISTA ANTES DAS ALTERACOES:");
+
+        for (Integrante integrante : senai.listarTodos()) {
+            System.out.println(integrante);
+        }
+
+        System.out.println("\nBUSCANDO MATRICULA 2:");
+
+        Integrante encontrado = senai.buscarPorMatricula(2);
+
+        if (encontrado != null) {
+            System.out.println(encontrado);
+        }
+
+        System.out.println("\nEDITANDO NOME:");
+
+        System.out.println(senai.editarNome(2, "Mariana"));
+
+        System.out.println("\nREMOVENDO MATRICULA 1:");
+
+        System.out.println(senai.remover(1));
+
+        System.out.println("\nLISTA DEPOIS DAS ALTERACOES:");
+
+        for (Integrante integrante : senai.listarTodos()) {
+            System.out.println(integrante);
+        }
+    }
+}
