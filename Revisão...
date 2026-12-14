@@ -1,0 +1,121 @@
+
+CREATE DATABASE IF NOT EXISTS db_oficina;
+
+USE db_oficina;
+
+CREATE TABLE cliente (
+    id_cliente INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(120) NOT NULL,
+    telefone VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE servico (
+    id_servico INT AUTO_INCREMENT PRIMARY KEY,
+    descricao VARCHAR(120) NOT NULL,
+    valor_base DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE ordem_servico (
+    id_os INT AUTO_INCREMENT PRIMARY KEY,
+    data_abertura DATE NOT NULL,
+    status_os VARCHAR(30) NOT NULL,
+    id_cliente INT,
+    id_servico INT,
+    FOREIGN KEY (id_cliente) REFERENCES cliente(id_cliente),
+    FOREIGN KEY (id_servico) REFERENCES servico(id_servico)
+);
+
+ALTER TABLE ordem_servico
+ADD COLUMN observacoes VARCHAR(255);
+
+INSERT INTO cliente (nome, telefone) VALUES
+('Carlos Silva', '71999990001'),
+('Ana Souza', '71999990002'),
+('Pedro Santos', '71999990003');
+
+INSERT INTO servico (descricao, valor_base) VALUES
+('Troca de oleo', 150.00),
+('Alinhamento', 100.00),
+('Revisao completa', 350.00);
+
+INSERT INTO ordem_servico
+(data_abertura, status_os, id_cliente, id_servico, observacoes)
+VALUES
+('2026-12-10', 'Em andamento', 1, 1, 'Troca de oleo do veiculo'),
+('2026-12-11', 'Pendente', 2, 2, 'Realizar alinhamento');
+
+UPDATE servico
+SET valor_base = 170.00
+WHERE id_servico = 1;
+
+UPDATE ordem_servico
+SET status_os = 'Concluida'
+WHERE id_os = 1;
+
+DELETE FROM ordem_servico
+WHERE id_os = 2;
+
+SELECT
+    os.id_os,
+    c.nome AS nome_cliente,
+    s.descricao AS descricao_servico,
+    s.valor_base,
+    os.status_os
+FROM ordem_servico os
+INNER JOIN cliente c
+    ON os.id_cliente = c.id_cliente
+INNER JOIN servico s
+    ON os.id_servico = s.id_servico;
+
+SELECT
+    c.nome,
+    c.telefone,
+    os.id_os,
+    os.status_os
+FROM cliente c
+LEFT JOIN ordem_servico os
+    ON c.id_cliente = os.id_cliente;
+
+SELECT
+    s.descricao,
+    s.valor_base,
+    os.id_os,
+    os.status_os
+FROM ordem_servico os
+RIGHT JOIN servico s
+    ON os.id_servico = s.id_servico;
+
+DELIMITER $$
+
+CREATE FUNCTION fn_valor_com_desconto(
+    p_valor DECIMAL(10,2),
+    p_percentual DECIMAL(5,2)
+)
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    RETURN p_valor - (p_valor * p_percentual / 100);
+END $$
+
+DELIMITER ;
+
+SELECT fn_valor_com_desconto(200.00, 10.00)
+AS valor_com_desconto;
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_atualizar_status_os(
+    IN p_id_os INT,
+    IN p_novo_status VARCHAR(30)
+)
+BEGIN
+    UPDATE ordem_servico
+    SET status_os = p_novo_status
+    WHERE id_os = p_id_os;
+END $$
+
+DELIMITER ;
+
+CALL sp_atualizar_status_os(1, 'Finalizada');
+
+SELECT * FROM ordem_servico;
